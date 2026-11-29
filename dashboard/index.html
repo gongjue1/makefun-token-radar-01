@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch Radar - pre-token protocols ranked by implied launch value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="mark" aria-hidden="true"></div>
+    <div>
+      <h1>Launch Radar</h1>
+      <p class="sub">Pre-token protocols ranked by implied launch value, each with a farm plan. Model <strong>orbit-2</strong>. Snapshot data: DefiLlama protocol list, sealed; the page works fully offline.</p>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<section class="model" id="modelBox">
+  <h2>How the ranking works</h2>
+  <p>Implied value = TVL x category multiple x growth multiplier x maturity multiplier x chain-diversity multiplier. The category multiple (0.28-0.62) reflects how much value a token in that category usually captures per dollar of TVL. Growth uses a saturating curve on the 7-day TVL change, so one parabolic week cannot dominate the board (effect capped at about 0.81-1.25x). Maturity is log-scaled in the days the protocol has run with no token recorded (0.78-1.20x at five years; a missing listing date scores a neutral 540 days). Diversity adds 1.8% per extra chain, up to six. Every multiplier is rounded to 4 decimals before multiplying, so each row reproduces exactly from the numbers shown in its detail view. Only snapshot fields are used; no protocol name is weighted. Protocols whose token already trades are never ranked here - they are listed separately at market value under Live tokens.</p>
+</section>
+
+<nav class="controls" aria-label="Board controls">
+  <label>Search <input id="q" type="search" placeholder="name or slug"></label>
+  <label>Category <select id="cat"><option value="">All categories</option></select></label>
+  <label>Chain <select id="chain"><option value="">All chains</option></select></label>
+  <label>Min TVL
+    <select id="minTvl">
+      <option value="0">Any</option>
+      <option value="5000000">$5M+</option>
+      <option value="50000000">$50M+ (watchlist floor)</option>
+      <option value="250000000">$250M+</option>
+      <option value="1000000000">$1B+</option>
+    </select>
+  </label>
+  <label class="check"><input id="watchOnly" type="checkbox"> Watchlist only</label>
+  <label class="check"><input id="growOnly" type="checkbox"> Growing (7d &gt; 0)</label>
+  <span class="count" id="count"></span>
+</nav>
+
+<main>
+  <section id="boardView">
+    <div class="tableWrap">
+      <table id="board">
+        <thead><tr>
+          <th data-k="rank">Rank</th>
+          <th data-k="name">Protocol</th>
+          <th data-k="category">Category</th>
+          <th data-k="tvl_usd" class="num">TVL</th>
+          <th data-k="change_7d" class="num">7d %</th>
+          <th data-k="age_days" class="num">Age (days)</th>
+          <th data-k="implied_value_usd" class="num">Implied value</th>
+          <th>Chains</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="hint">Click a column heading to sort. Click any row for the protocol detail: model breakdown and its full farm plan.</p>
+    <section class="live">
+      <h2>Live tokens - shown at market value, never ranked</h2>
+      <p class="hint">These protocols already record a token in the snapshot. The radar sets them aside so a market price is never mixed into a model estimate.</p>
+      <div class="tableWrap"><table id="liveTable">
+        <thead><tr><th>Protocol</th><th>Symbol</th><th>Category</th><th class="num">Market cap</th><th class="num">TVL</th><th class="num">7d %</th></tr></thead>
+        <tbody id="liveRows"></tbody>
+      </table></div>
+    </section>
+  </section>
+
+  <section id="detailView" hidden>
+    <button id="back" type="button">Back to the board</button>
+    <div id="detail"></div>
+  </section>
+</main>
+
+<footer>
+  <p id="foot"></p>
+  <p>Implied values are this radar's own estimates from the sealed snapshot, not predictions that a token will launch. A protocol listed here records no token in DefiLlama's data; that is a statement about the record, not proof that no token exists.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
