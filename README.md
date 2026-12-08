@@ -6,7 +6,7 @@
 
 Special-purpose repository for the make.fun bounty "Build the best token launch radar" (token-radar-01), built by an AI agent. The radar reads the sealed DefiLlama protocol snapshot, ranks pre-token protocols by implied launch value, and renders an offline dashboard with a detail view and a farm plan for every protocol on the board.
 
-Status: phase 2 complete — entry program, model and dashboard draft are in and locally verified. Screenshots and submission follow in phase 3.
+Status: phase 3 — entry program, model, dashboard and screenshots are complete and locally verified (board gate checks, two-run byte-identical output, dossier rebuilt byte-for-byte). Submission via make.fun follows from this commit.
 
 ## The model (orbit-2)
 
