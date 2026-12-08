@@ -113,7 +113,7 @@ function main(): number {
       board.length +
       ' board rows (' +
       radar.early_size +
-      ' beyond the watchlist), ' +
+      ' early below the floor), ' +
       radar.live_size +
       ' live set aside\n' +
       'launch-radar: wrote board.json, data.js, dashboard/ (' +

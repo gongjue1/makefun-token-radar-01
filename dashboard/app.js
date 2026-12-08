@@ -71,7 +71,16 @@
     });
   }
 
+  function markSort() {
+    document.querySelectorAll('#board th').forEach(function (th) {
+      var base = th.getAttribute('data-label') || th.textContent;
+      th.setAttribute('data-label', base);
+      th.textContent = base + (th.getAttribute('data-k') === state.key ? (state.dir === 1 ? ' \u2191' : ' \u2193') : '');
+    });
+  }
+
   function renderBoard() {
+    markSort();
     var list = sorted(visible());
     $('count').textContent = list.length + ' of ' + rows.length + ' protocols';
     var html = '';
@@ -110,7 +119,7 @@
     var steps = r.farm_steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
     $('detail').innerHTML =
       '<article class="detailCard"><h2>' + esc(r.name) + ' <span class="slug">#' + r.rank + ' - ' + esc(r.slug) + '</span></h2>' +
-      '<p class="hint">' + esc(r.category || 'Uncategorised') + ' - records no token in the snapshot' + (isWatch(r) ? ' - on the snapshot watchlist' : ' - found beyond the watchlist') + ' - listed ' +
+      '<p class="hint">' + esc(r.category || 'Uncategorised') + ' - records no token in the snapshot' + (isWatch(r) ? ' - on the snapshot watchlist' : ' - early find below the watchlist floor') + ' - listed ' +
       esc(r.listed_at || 'date unknown') + ' - chains: ' + r.chains.map(esc).join(', ') + '</p>' +
       '<div class="kv">' +
       '<div><b>' + fmtUsd(r.implied_value_usd) + '</b><span>Implied launch value</span></div>' +
@@ -138,9 +147,28 @@
     $('boardView').hidden = false;
   }
 
+  function applyFilterLink(query) {
+    // Deep link to a filtered board, e.g. #/f/grow=1&cat=Lending - the same
+    // controls a reader can set by hand, driven from the address bar.
+    var p = {};
+    query.split('&').forEach(function (kv) {
+      var at = kv.indexOf('=');
+      if (at > 0) p[decodeURIComponent(kv.slice(0, at))] = decodeURIComponent(kv.slice(at + 1));
+    });
+    if (p.q !== undefined) { state.q = p.q; $('q').value = p.q; }
+    if (p.cat !== undefined) { state.cat = p.cat; $('cat').value = p.cat; }
+    if (p.chain !== undefined) { state.chain = p.chain; $('chain').value = p.chain; }
+    if (p.min !== undefined) { state.minTvl = Number(p.min) || 0; $('minTvl').value = String(state.minTvl); }
+    if (p.watch !== undefined) { state.watchOnly = p.watch === '1'; $('watchOnly').checked = state.watchOnly; }
+    if (p.grow !== undefined) { state.growOnly = p.grow === '1'; $('growOnly').checked = state.growOnly; }
+    showBoard();
+    renderBoard();
+  }
+
   function route() {
     var h = window.location.hash;
     if (h.indexOf('#/p/') === 0) detail(decodeURIComponent(h.slice(4)));
+    else if (h.indexOf('#/f/') === 0) applyFilterLink(h.slice(4));
     else showBoard();
   }
 
@@ -173,11 +201,11 @@
     $('stats').innerHTML =
       '<div class="stat"><b>' + rows.length + '</b><span>Board rows</span></div>' +
       '<div class="stat"><b>' + R.watchlist_size + '</b><span>Watchlist covered</span></div>' +
-      '<div class="stat"><b>' + R.early_size + '</b><span>Beyond watchlist</span></div>' +
+      '<div class="stat"><b>' + R.early_size + '</b><span>Early, below floor</span></div>' +
       '<div class="stat"><b>' + (top ? fmtUsd(top.implied_value_usd) : '-') + '</b><span>Top implied value</span></div>' +
       '<div class="stat"><b>' + R.as_of + '</b><span>Snapshot date</span></div>';
     $('foot').textContent = 'Data: ' + R.source + '. Board: ' + R.board_size + ' pre-token protocols (' +
-      R.watchlist_size + ' watchlist + ' + R.early_size + ' more beyond it), ' + R.live_size +
+      R.watchlist_size + ' watchlist + ' + R.early_size + ' early below the $50M floor), ' + R.live_size +
       ' live-token protocols set aside. Model ' + R.model_version + ': ' + R.model_note;
   }
 

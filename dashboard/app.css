@@ -36,7 +36,10 @@ main{padding:16px 26px 6px}
 .tableWrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
 table{border-collapse:collapse;width:100%;min-width:860px}
 th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);cursor:pointer;user-select:none}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);cursor:pointer;user-select:none;
+  position:sticky;top:0;background:var(--panel);z-index:2}
+th:hover{color:var(--accent)}
+tbody tr:nth-child(even){background:rgba(255,255,255,.02)}
 th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
 tbody tr{cursor:pointer}
 tbody tr:hover{background:#16263f}
@@ -62,6 +65,8 @@ tbody tr.top3{background:rgba(45,212,191,.06)}
 .formula{background:var(--panel2);border:1px dashed var(--accent);border-radius:9px;padding:11px 14px;
   font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;overflow-x:auto;white-space:nowrap}
 ol.steps{margin:10px 0 4px;padding-left:22px}
-ol.steps li{margin:0 0 10px}
+ol.steps li{margin:0 0 10px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:10px 14px;list-style-position:inside}
+.detailCard h3{margin:20px 0 6px;font-size:17px;color:var(--accent)}
+input:focus,select:focus,button:focus{outline:2px solid var(--accent);outline-offset:1px}
 footer{padding:8px 26px 26px;color:var(--muted);font-size:13px}
 @media (max-width:720px){.top,main{padding-left:14px;padding-right:14px}.model,.controls{margin-left:14px;margin-right:14px}}

@@ -456,13 +456,27 @@ export function parseSnapshot(text: string): Snapshot {
 
 /**
  * Build the ranked board: every watchlist protocol (forced in, whatever the
- * filters say), plus every other own-product pre-token protocol in the
- * snapshot, ranked by implied value with deterministic tie-breaks
- * (implied value, then TVL, then slug) so two runs write identical bytes.
+ * filters say), plus the early finds: own-product pre-token protocols BELOW
+ * the watchlist floor, ranked by implied value with deterministic
+ * tie-breaks (implied value, then TVL, then slug) so two runs write
+ * identical bytes.
+ *
+ * Why the early segment stops at the floor: above the floor, the house's
+ * watchlist is the only snapshot-visible verdict on the wrapper question.
+ * The watchlist rule also excludes protocols DefiLlama links to a parent
+ * protocol, and parentProtocol is not one of the snapshot's ten fields, so
+ * above the floor this model cannot tell an own product from a parent's
+ * wrapper (a stablecoin wrapper or curator shell of a token that already
+ * trades). Taking the watchlist itself as the above-floor segment keeps
+ * every board row defensible from snapshot fields alone; below the floor
+ * the category/name exclusions in isOwnProduct are the stated rule, and
+ * finding those early rows is the radar's job.
  */
 export function buildBoard(snapshot: Snapshot): BoardRow[] {
   const watch = new Set(snapshot.watchlist);
-  const chosen = snapshot.protocols.filter((p) => watch.has(p.slug) || isOwnProduct(p));
+  const chosen = snapshot.protocols.filter(
+    (p) => watch.has(p.slug) || (isOwnProduct(p) && p.tvl_usd < snapshot.floor_usd),
+  );
   const scored = chosen.map((p) => {
     const s = scoreProtocol(p, snapshot.as_of);
     return { p, implied: s.implied, breakdown: s.breakdown };
